@@ -173,7 +173,10 @@ export default function HomePage() {
         setNowShowingMovies(classifiedMovies.nowShowing.slice(0, 15));
         setComingSoonMovies(
           [...classifiedMovies.comingSoon].sort((left, right) => {
-            if (left.originGroup === right.originGroup) return 0;
+            if (left.originGroup === right.originGroup) {
+              const popDiff = Number(right.popularity || 0) - Number(left.popularity || 0);
+              return popDiff !== 0 ? popDiff : 0;
+            }
             return left.originGroup === "indian" ? -1 : 1;
           })
         );

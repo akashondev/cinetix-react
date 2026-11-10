@@ -93,11 +93,26 @@ function localDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
-export function classifyMoviesByReleaseDate(movies, today = new Date()) {
+export function getIndianMarketDate(date = new Date()) {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  return formatter.format(date);
+}
+
+export function classifyMoviesByReleaseDate(movies, today) {
   const result = { nowShowing: [], comingSoon: [] };
   if (!Array.isArray(movies)) return result;
 
-  const todayKey = localDateKey(today);
+  const todayKey =
+    today instanceof Date
+      ? localDateKey(today)
+      : typeof today === "string"
+      ? today
+      : getIndianMarketDate(new Date());
   movies.forEach((movie) => {
     const releaseKey = validDateKey(movie?.releaseDate);
     if (!releaseKey) return;
