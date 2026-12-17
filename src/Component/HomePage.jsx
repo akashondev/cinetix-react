@@ -7,7 +7,7 @@ import { ArrowRight, Clock3, CreditCard, Sparkles } from "lucide-react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import MovieCard from "./MovieCard";
-import { classifyMoviesByReleaseDate, normalizeMovies } from "../api/movieApi";
+import { classifyMoviesByReleaseDate, normalizeMovies, validDateKey } from "../api/movieApi";
 
 const FEATURES = [
   { icon: Clock3, title: "Hassle-free Booking", copy: "Book your tickets in seconds with our easy-to-use platform." },
@@ -52,7 +52,7 @@ function MovieSection({
 }) {
   const [expanded, setExpanded] = useState(false);
   const visibleMovies = expanded ? movies : movies.slice(0, initialLimit);
-  const canExpand = movies.length > 0;
+  const canExpand = movies.length > initialLimit;
 
   return (
     <section aria-labelledby={`${category}-heading`} className="py-12 sm:py-16">
@@ -170,7 +170,11 @@ export default function HomePage() {
         const response = await axios.get(`${API_URL}/movies`);
         const movieData = normalizeMovies(response.data);
         const classifiedMovies = classifyMoviesByReleaseDate(movieData);
-        setNowShowingMovies(classifiedMovies.nowShowing.slice(0, 15));
+        setNowShowingMovies(
+          [...classifiedMovies.nowShowing]
+            .sort((left, right) => validDateKey(right.releaseDate).localeCompare(validDateKey(left.releaseDate)))
+            .slice(0, 15)
+        );
         setComingSoonMovies(
           [...classifiedMovies.comingSoon].sort((left, right) => {
             if (left.originGroup === right.originGroup) {
@@ -242,7 +246,7 @@ export default function HomePage() {
 
       <main className="flex-grow">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <MovieSection title="Now Showing" movies={nowShowingMovies} category="now-showing" initialLimit={10} loading={loading} error={error} emptyMessage="No movies currently showing. Check back soon!" reduceMotion={reduceMotion} />
+          <MovieSection title="Now Showing" movies={nowShowingMovies} category="now-showing" initialLimit={5} loading={loading} error={error} emptyMessage="No movies currently showing. Check back soon!" reduceMotion={reduceMotion} />
         </div>
 
         <div className="border-y border-gray-200 bg-white">

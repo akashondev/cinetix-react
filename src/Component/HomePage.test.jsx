@@ -79,7 +79,7 @@ test("fetches the production movies URL and groups movies by release date", asyn
   expect(screen.getByRole("img", { name: /premium movie theater seats/i })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Now Showing" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Coming Soon" })).toBeInTheDocument();
-  expect(screen.getAllByRole("button", { name: "View All" })).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: "View All" })).not.toBeInTheDocument();
 });
 
 test("shows empty states for a malformed movie collection", async () => {
@@ -91,26 +91,27 @@ test("shows empty states for a malformed movie collection", async () => {
   expect(screen.getByText("No upcoming movies announced yet. Stay tuned!")).toBeInTheDocument();
 });
 
-test("shows ten now showing movies first and expands to all fifteen in place", async () => {
+test("shows the five latest releases first and expands to all fifteen in place", async () => {
   axios.get.mockResolvedValue({
     data: Array.from({ length: 15 }, (_, index) => ({
       _id: `now-${index}`,
       title: `Now ${index}`,
-      releaseDate: "2020-01-01",
+      releaseDate: `2020-01-${String(index + 1).padStart(2, "0")}`,
       banner: `/now-${index}.jpg`,
     })),
   });
 
   render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><HomePage /></MemoryRouter>);
 
-  await screen.findByText("now-showing:Now 0");
-  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(10);
+  await screen.findByText("now-showing:Now 14");
+  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(5);
+  expect(screen.queryByText("now-showing:Now 9")).not.toBeInTheDocument();
   const viewAllButtons = screen.getAllByRole("button", { name: "View All" });
   fireEvent.click(viewAllButtons[0]);
   expect(screen.getAllByText(/^now-showing:/)).toHaveLength(15);
   expect(screen.getByRole("button", { name: "Show Less" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Show Less" }));
-  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(10);
+  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(5);
 });
 
 test("keeps the Now Showing section at fifteen when the API includes extra records", async () => {
@@ -127,7 +128,7 @@ test("keeps the Now Showing section at fifteen when the API includes extra recor
   render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><HomePage /></MemoryRouter>);
 
   await screen.findByText("now-showing:Now 0");
-  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(10);
+  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(5);
   fireEvent.click(screen.getAllByRole("button", { name: "View All" })[0]);
   expect(screen.getAllByText(/^now-showing:/)).toHaveLength(15);
 });

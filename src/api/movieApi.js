@@ -63,7 +63,7 @@ function buildDateKey(year, month, day) {
   return date.toISOString().slice(0, 10);
 }
 
-function validDateKey(value) {
+export function validDateKey(value) {
   const raw = String(value || "").trim();
   if (!raw) return null;
 
