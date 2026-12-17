@@ -246,7 +246,7 @@ export default function HomePage() {
 
       <main className="flex-grow">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <MovieSection title="Now Showing" movies={nowShowingMovies} category="now-showing" initialLimit={5} loading={loading} error={error} emptyMessage="No movies currently showing. Check back soon!" reduceMotion={reduceMotion} />
+          <MovieSection title="Now Showing" movies={nowShowingMovies} category="now-showing" initialLimit={10} loading={loading} error={error} emptyMessage="No movies currently showing. Check back soon!" reduceMotion={reduceMotion} />
         </div>
 
         <div className="border-y border-gray-200 bg-white">

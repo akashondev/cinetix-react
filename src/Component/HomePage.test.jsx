@@ -91,7 +91,7 @@ test("shows empty states for a malformed movie collection", async () => {
   expect(screen.getByText("No upcoming movies announced yet. Stay tuned!")).toBeInTheDocument();
 });
 
-test("shows the five latest releases first and expands to all fifteen in place", async () => {
+test("shows the ten latest releases first and expands to all fifteen in place", async () => {
   axios.get.mockResolvedValue({
     data: Array.from({ length: 15 }, (_, index) => ({
       _id: `now-${index}`,
@@ -104,14 +104,15 @@ test("shows the five latest releases first and expands to all fifteen in place",
   render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><HomePage /></MemoryRouter>);
 
   await screen.findByText("now-showing:Now 14");
-  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(5);
-  expect(screen.queryByText("now-showing:Now 9")).not.toBeInTheDocument();
+  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(10);
+  expect(screen.getByText("now-showing:Now 9")).toBeInTheDocument();
+  expect(screen.queryByText("now-showing:Now 4")).not.toBeInTheDocument();
   const viewAllButtons = screen.getAllByRole("button", { name: "View All" });
   fireEvent.click(viewAllButtons[0]);
   expect(screen.getAllByText(/^now-showing:/)).toHaveLength(15);
   expect(screen.getByRole("button", { name: "Show Less" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Show Less" }));
-  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(5);
+  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(10);
 });
 
 test("keeps the Now Showing section at fifteen when the API includes extra records", async () => {
@@ -128,7 +129,7 @@ test("keeps the Now Showing section at fifteen when the API includes extra recor
   render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><HomePage /></MemoryRouter>);
 
   await screen.findByText("now-showing:Now 0");
-  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(5);
+  expect(screen.getAllByText(/^now-showing:/)).toHaveLength(10);
   fireEvent.click(screen.getAllByRole("button", { name: "View All" })[0]);
   expect(screen.getAllByText(/^now-showing:/)).toHaveLength(15);
 });
